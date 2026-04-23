@@ -1,136 +1,140 @@
 # Model Comparison & Decision Memo — Telecom Churn Prediction
 
-This project implements a full machine learning evaluation pipeline to compare multiple classification models for predicting customer churn in a telecom dataset. The goal is to identify the best-performing model and provide a business-oriented decision memo based on the results.
+This project implements an end-to-end machine learning evaluation pipeline for predicting customer churn in a telecom dataset. The objective is to compare multiple classification models, evaluate their performance, and provide a business-driven recommendation.
 
 ---
 
-##  Overview
+## 📌 Overview
 
-We compare 6 different model configurations using **5-fold stratified cross-validation**, evaluate their performance using multiple metrics, and analyze their behavior using:
+We compare six model configurations using **5-fold stratified cross-validation** and analyze their performance using:
 
-- Precision-Recall curves
+- Precision–Recall curves
 - Calibration curves
-- Threshold optimization
-- Feature importance (Permutation Importance)
-- Tree vs Linear disagreement analysis
+- Threshold optimization (business constraints)
+- Permutation feature importance
+- Tree vs. linear model analysis
 
-The final output includes both technical evaluation and a business-driven recommendation.
-
----
-
-##  Models Compared
-
-The following models were evaluated:
-
-1. Dummy Classifier (baseline)
-2. Logistic Regression (default)
-3. Logistic Regression (class_weight='balanced')
-4. Decision Tree (max_depth=5)
-5. Random Forest (default)
-6. Random Forest (class_weight='balanced')
+The final output combines technical evaluation with practical business insights.
 
 ---
 
-##  Methodology
+## 🧠 Models Compared
+
+- Dummy Classifier (baseline)
+- Logistic Regression (default)
+- Logistic Regression (`class_weight='balanced'`)
+- Decision Tree (`max_depth=5`)
+- Random Forest (default)
+- Random Forest (`class_weight='balanced'`)
+
+---
+
+## ⚙️ Methodology
 
 ### Cross-Validation
-- 5-fold **StratifiedKFold**
-- Ensures class distribution consistency across folds
+- 5-fold StratifiedKFold to preserve class distribution
 
-### Metrics Used
+### Metrics
 - Accuracy
 - Precision
 - Recall
 - F1-score
-- PR-AUC (Primary metric)
+- **PR-AUC (primary metric)**
+
+PR-AUC is used because the dataset is imbalanced and we care about correctly identifying churners.
 
 ---
 
-##  Key Results
+## 📊 Key Results
 
 - **Best Model:** Random Forest (default)
-- **PR-AUC:** ~0.51 (highest among all models)
+- **PR-AUC:** ~0.51
 
-### Important Insight
-- `class_weight='balanced'` significantly increases **recall**  
-- But at the **default 0.5 threshold**, this comes at the cost of lower precision  
-- **PR-AUC remains nearly unchanged**, meaning:
-  > class_weight shifts the operating point, not the model’s ranking ability
+### Key Insight
 
----
+Using `class_weight='balanced'`:
 
-##  Visualizations
+- Increases **recall**
+- Decreases **precision at the default 0.5 threshold**
+- Does **not significantly change PR-AUC**
 
-The project generates the following plots:
-
-- `pr_curves.png` → Precision-Recall curves (Top 3 models)
-- `calibration.png` → Calibration curves
-- `threshold_sweep.png` → Threshold optimization analysis
-- `permutation_importance.png` → Feature importance comparison
+➡️ This means it changes the operating point, not the ranking quality.
 
 ---
 
-##  Threshold Optimization (Challenge Tier 1)
+## 📈 Visualizations
 
-Instead of using the default threshold (0.5), we optimize it based on business constraints.
+Generated outputs:
 
-### Business Constraint:
-- Maximum: **150 customers per month**
-- From: **10,000 total customers**
-
-### Selected Threshold:
-- Threshold ≈ **0.70**
-- Alerts: ~100 per 10,000 customers
-- Recall: Low but within operational capacity
-
-### Insight:
-Lower thresholds increase recall but exceed contact capacity, while higher thresholds reduce recall significantly.
+- `pr_curves.png` — Precision–Recall curves
+- `calibration.png` — Calibration curves
+- `threshold_sweep.png` — Threshold analysis
+- `permutation_importance.png` — Feature importance
 
 ---
 
-##  Feature Importance (Challenge Tier 2)
+## 🎯 Threshold Optimization
 
-Permutation importance reveals that:
+Instead of using threshold = 0.5, we optimize based on business constraints.
 
-- Tree-based models capture **feature interactions**
-- Linear models rely on **additive relationships**
+### Constraint
+- Max outreach: **150 customers / 10,000**
 
-Differences in feature ranking indicate that models use different decision logic.
+### Selected Threshold
+- **Threshold ≈ 0.70**
+- ~100 alerts per 10,000
+- High precision, low recall
+
+### Insight
+
+- Lower threshold → higher recall but too many alerts  
+- Higher threshold → fewer alerts but misses churners  
+
+➡️ Chosen threshold balances business capacity and model performance.
 
 ---
 
-##  Tree vs Linear Analysis
+## 🔍 Feature Importance
 
-We identified a sample where:
+Permutation importance shows:
 
-- Random Forest predicted: **0.60**
-- Logistic Regression predicted: **0.17**
-- Difference: **0.43**
+- Tree models capture **interactions**
+- Linear models capture **additive effects**
 
-### Interpretation:
+➡️ Different models rely on different decision logic.
+
+---
+
+## 🌳 Tree vs Linear Insight
+
+Example disagreement:
+
+- RF: 0.60  
+- LR: 0.17  
+- Difference: 0.43  
+
+### Interpretation
+
 Tree-based models capture:
-- Feature interactions
-- Threshold effects
-- Non-linear relationships
+- Non-linear relationships  
+- Feature interactions  
+- Threshold effects  
 
-Linear models cannot represent these patterns effectively.
-
----
-
-##  Model Selection Framework (Challenge Tier 3)
-
-A configurable system (`ModelSelector`) was implemented:
-
-- Uses JSON configuration files
-- Supports adding new models without modifying code
-- Automatically runs:
-  - Cross-validation
-  - Plots
-  - Model saving
+Linear models cannot represent these patterns.
 
 ---
 
-##  Project Structure
+## 🏗️ Model Selection Framework
+
+A configurable system (`ModelSelector`) was built:
+
+- Uses JSON configs
+- Easy to add new models
+- Automates training, evaluation, and saving
+
+---
+
+## 📂 Project Structure
 ├── model_comparison.py
 ├── data/
 │ └── telecom_churn.csv
@@ -146,26 +150,28 @@ A configurable system (`ModelSelector`) was implemented:
 │ ├── threshold_recommendation.md
 │ └── permutation_importance_summary.md
 
+
 ---
 
-## How to Run
+## ▶️ How to Run
 
 ```bash
 pip install -r requirements.txt
 python model_comparison.py
-## Outputs
+📦 Outputs
 
-Running the script generates all required outputs in the results/ directory.
-## Decision Summary
+All results are saved in the results/ directory.
+
+🧾 Decision Summary
 Random Forest (default) is recommended
-Provides best PR-AUC and stable performance
-Balances precision and recall without aggressive tradeoffs
+Best PR-AUC and stable performance
+Good balance between precision and recall
 Suitable for production with threshold tuning
-## Limitations
-Random Forest is less interpretable than linear models
-Sensitive to data drift → requires monitoring and retraining
-## Future Improvements
+⚠️ Limitations
+Less interpretable than linear models
+Sensitive to data drift → requires monitoring
+🚀 Future Work
 Hyperparameter tuning
-Real-time deployment pipeline
-Monitoring system for concept drift
-Fairness and bias analysis
+Deployment as API
+Drift monitoring system
+Fairness analysis
